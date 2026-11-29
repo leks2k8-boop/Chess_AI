@@ -7,6 +7,9 @@ class Figure:
         self.color = color
         self.alive = alive
         self.pos = pos
+        self.all_moves = 0
+        self.if_attack = 0
+
 
     def select(self,i,j):
         if i != 0 or j != 0:
@@ -16,16 +19,115 @@ class Figure:
         return 0
 
 
-class King(Figure):
+    def do_move(self,new_pos,figures,dif_move):
+        self.all_moves += 1
+        for i in figures:
+            if i.pos == new_pos:
+                i.pos = [0,0]
+                i.alive = False
+        for i in dif_move:
+            for j in figures:
+                if i == j.pos:
+                    j.if_attack -= 1
+        self.pos = new_pos
+        return self.pos
+
+
+
+class Knight(Figure):
+    def __init__(self,color,alive,pos):
+        super().__init__(color, alive, pos)
+
+
+    def move(self,figures):
+        dif_move = []
+        bool_1 = 1
+        for i in [-2, -1, 1, 2]:
+            for j in [-2, -1, 1, 2]:
+                if (i+j) % 2 == 1:
+                    local_move = self.select(i, j)
+                    if local_move != 0:
+                        for k in figures:
+                            bool_1 = 0
+                            if k.pos == local_move:
+                                if k.color != self.color:
+                                    k.if_attack += 1
+                                    bool_1 = 1
+                                    break
+                                else:
+                                    break
+                            else:
+                                bool_1 = 1
+                        if bool_1:
+                            dif_move.append(local_move)
+
+        return dif_move if dif_move else 0
+
+
+
+class Bishop(Figure):
     def __init__(self,color,alive,pos):
         super().__init__(color,alive,pos)
 
-    def move(self):
+
+    def move(self,figures):
+        def line(figures,dif_move,step):
+            for i in range(1, 8):
+                local_move = self.select(i*step[0], i*step[1])
+                if local_move != 0:
+                    for k in figures:
+                        if k.pos == local_move:
+                            if k.color != self.color:
+                                k.if_attack += 1
+                                dif_move.append(local_move)
+                                return dif_move if dif_move else 0
+                            else:
+                                return dif_move if dif_move else 0
+                    dif_move.append(local_move)
+            return dif_move if dif_move else 0
+
         dif_move = []
-        for i in [0,1,-1]:
-            for j in [0,1,-1]:
-                if self.select(i,j) != 0:
-                    dif_move.append(self.select(i, j))
+        if line(figures, dif_move, [1, 1]):
+            dif_move = line(figures, dif_move, [1, 1])
+        if line(figures, dif_move, [1, -1]):
+            dif_move = line(figures, dif_move, [1, -1])
+        if line(figures, dif_move, [-1, 1]):
+            dif_move = line(figures, dif_move, [-1, 1])
+        if line(figures, dif_move, [-1, -1]):
+            dif_move = line(figures, dif_move, [-1, -1])
+
+        return dif_move if dif_move else 0
+
+
+class Rook(Figure):
+    def __init__(self,color,alive,pos):
+        super().__init__(color,alive,pos)
+
+    def move(self,figures):
+        def line(figures, dif_move, step):
+            for i in range(1, 8):
+                local_move = self.select(i * step[0], i * step[1])
+                if local_move != 0:
+                    for k in figures:
+                        if k.pos == local_move:
+                            if k.color != self.color:
+                                k.if_attack += 1
+                                dif_move.append(local_move)
+                                return dif_move if dif_move else 0
+                            else:
+                                return dif_move if dif_move else 0
+                    dif_move.append(local_move)
+            return dif_move if dif_move else 0
+
+        dif_move = []
+        if line(figures, dif_move, [1, 0]):
+            dif_move = line(figures, dif_move, [1, 0])
+        if line(figures, dif_move, [-1, 0]):
+            dif_move = line(figures, dif_move, [-1, 0])
+        if line(figures, dif_move, [0, 1]):
+            dif_move = line(figures, dif_move, [0, 1])
+        if line(figures, dif_move, [0, -1]):
+            dif_move = line(figures, dif_move, [0, -1])
 
         return dif_move if dif_move else 0
 
@@ -35,67 +137,69 @@ class Queen(Figure):
     def __init__(self,color,alive,pos):
         super().__init__(color,alive,pos)
 
-    def move(self):
+
+    def move(self,figures):
+        def line(figures, dif_move, step):
+            for i in range(1, 8):
+                local_move = self.select(i * step[0], i * step[1])
+                if local_move != 0:
+                    for k in figures:
+                        if k.pos == local_move:
+                            if k.color != self.color:
+                                k.if_attack += 1
+                                dif_move.append(local_move)
+                                return dif_move if dif_move else 0
+                            else:
+                                return dif_move if dif_move else 0
+                    dif_move.append(local_move)
+            return dif_move if dif_move else 0
+
         dif_move = []
-        for i in range(-7,8):
-            if self.select(i, 0) != 0:
-                dif_move.append(self.select(i, 0))
-            if self.select(0, i) != 0:
-                dif_move.append(self.select(0, i))
-            if self.select(i, i) != 0:
-                dif_move.append(self.select(i, i))
-            if self.select(i, -i) != 0:
-                dif_move.append(self.select(i, -i))
+        if line(figures, dif_move, [1, 1]):
+            dif_move = line(figures, dif_move, [1, 1])
+        if line(figures, dif_move, [1, -1]):
+            dif_move = line(figures, dif_move, [1, -1])
+        if line(figures, dif_move, [-1, 1]):
+            dif_move = line(figures, dif_move, [-1, 1])
+        if line(figures, dif_move, [-1, -1]):
+            dif_move = line(figures, dif_move, [-1, -1])
+        if line(figures, dif_move, [1, 0]):
+            dif_move = line(figures, dif_move, [1, 0])
+        if line(figures, dif_move, [-1, 0]):
+            dif_move = line(figures, dif_move, [-1, 0])
+        if line(figures, dif_move, [0, 1]):
+            dif_move = line(figures, dif_move, [0, 1])
+        if line(figures, dif_move, [0, -1]):
+            dif_move = line(figures, dif_move, [0, -1])
 
         return dif_move if dif_move else 0
 
-class Bishop(Figure):
-    def __init__(self,color,alive,pos):
-        super().__init__(color,alive,pos)
 
-    def move(self):
+
+
+"""class King(Figure):
+    def __init__(self,color,alive,pos,attacks,moves):
+        super().__init__(color,alive,pos,attacks)
+        self.moves = moves
+
+    def move(self,figures):
         dif_move = []
-        for i in range(-7, 8):
-            if self.select(i, i) != 0:
-                dif_move.append(self.select(i, i))
-            if self.select(i, -i) != 0:
-                dif_move.append(self.select(i, -i))
+        bool_1 = 1
+        for i in [0,1,-1]:
+            for j in [0,1,-1]:
+                local_move = self.select(i, j)
+                if local_move != 0:
+                    dif_move.append(local_move)
+
 
         return dif_move if dif_move else 0
 
-class Rook(Figure):
-    def __init__(self,color,alive,pos):
-        super().__init__(color,alive,pos)
-
-    def move(self):
-        dif_move = []
-        for i in range(-7, 8):
-            if self.select(i, 0) != 0:
-                dif_move.append(self.select(i, 0))
-            if self.select(0, i) != 0:
-                dif_move.append(self.select(0, i))
-
-        return dif_move if dif_move else 0
-
-class Knight(Figure):
-    def __init__(self,color,alive,pos):
-        super().__init__(color, alive, pos)
-
-    def move(self):
-        dif_move = []
-        for i in [-2,-1,1,2]:
-            for j in [-2,-1,1,2]:
-                if (i+j)%2 == 1:
-                    if self.select(i, j) != 0:
-                        dif_move.append(self.select(i, j))
-
-        return dif_move if dif_move else 0
 
 class Pawn(Figure):
     def __init__(self,color,alive,pos):
         super().__init__(color, alive, pos)
 
-    def move(self):
+    def move(self,all_pos):
         dif_move = []
         if self.color == "white":
             if self.pos[0] == 2:
@@ -113,21 +217,84 @@ class Pawn(Figure):
         return dif_move if dif_move else 0
 
 
+"""
 
+n = Knight("white",1,[3,4])
+k = Knight("white",1,[4,2])
+q = Queen("black",1,[2,2])
+b = Bishop("black",1,[4,5])
+r = Rook("white",1,[4,4])
+p1 = Knight("black",1,[6,1])
+p2 = Knight("black",1,[7,4])
+p3 = Knight("white",1,[2,1])
+p4 = Knight("white",1,[7,2])
 
-k = King("white",1,[3,5])
-q = Queen("black",1,[3,5])
-b = Bishop("black",1,[3,5])
-r = Rook("white",1,[3,5])
-n = Knight("white",1,[1,1])
-p1 = Pawn("black",1,[2,1])
-p2 = Pawn("black",1,[7,4])
-p3 = Pawn("white",1,[2,1])
-p4 = Pawn("white",1,[7,4])
+places = []
 
-print(k.move())
-print(q.move())
-print(b.move())
-print(r.move())
-print(n.move())
-print(p1.move(),p2.move(),p3.move(),p4.move(),sep="\n")
+places.append(k)
+places.append(q)
+places.append(b)
+places.append(r)
+places.append(n)
+places.append(p1)
+places.append(p2)
+places.append(p3)
+places.append(p4)
+
+pieces = [
+    ("Король (K)", "K", k),
+    ("Ферзь (Q)", "Q", q),
+    ("Слон (B)", "B", b),
+    ("Ладья (R)", "R", r),
+    ("Конь (N)", "N", n),
+    ("Пешка 1 (P)", "P", p1),
+    ("Пешка 2 (P)", "P", p2),
+    ("Пешка 3 (P)", "P", p3),
+    ("Пешка 4 (P)", "P", p4),
+]
+
+for title, symbol, fig in pieces:
+    moves = fig.move(places)
+    if fig == n or fig == b or fig == r or fig == q:
+        moves = moves if isinstance(moves, list) else []
+        print(f"=== {title} на позиции {fig.pos} ===")
+        for row in range(8, 0, -1):
+            line = []
+            for col in range(1, 9):
+                if [row, col] == fig.pos:
+                    line.append(symbol)
+                elif [row, col] in moves:
+                    line.append("*")
+                else:
+                    line.append(".")
+            print(f"{row} | " + " ".join(line))
+        print("  +----------------")
+        print("    1 2 3 4 5 6 7 8\n")
+
+for i in places:
+    print(i.pos[0], i.pos[1], "  ", i.alive)
+
+a = n.do_move([2,2],places,n.move(places))
+bb = b.do_move([7,2],places,b.move(places))
+rr = r.do_move([4,8],places,r.move(places))
+
+for title, symbol, fig in pieces:
+    moves = fig.move(places)
+    if fig == n or fig == b or fig == r or fig == q:
+        moves = moves if isinstance(moves, list) else []
+        print(f"=== {title} на позиции {fig.pos} ===")
+        for row in range(8, 0, -1):
+            line = []
+            for col in range(1, 9):
+                if [row, col] == fig.pos:
+                    line.append(symbol)
+                elif [row, col] in moves:
+                    line.append("*")
+                else:
+                    line.append(".")
+            print(f"{row} | " + " ".join(line))
+        print("  +----------------")
+        print("    1 2 3 4 5 6 7 8\n")
+
+for i in places:
+    print(i.pos[0], i.pos[1], "  ", i.alive)
