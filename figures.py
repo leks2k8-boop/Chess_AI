@@ -174,7 +174,64 @@ class Queen(Figure):
 
         return dif_move if dif_move else 0
 
+class Pawn(Figure):
+    def __init__(self,color,alive,pos):
+        super().__init__(color, alive, pos)
 
+
+    def move(self,figures):
+        dif_move = []
+        bool_1 = 1
+        if self.color  == "white":
+            for i in figures:
+                bool_1 = 0
+                if i.pos[0] == (self.pos[0]+1) and i.pos[1] == (self.pos[1]+1):
+                    if i.color != self.color:
+                        dif_move.append([self.pos[0] + 1, self.pos[1]+1])
+                if i.pos[0] == (self.pos[0]+1) and i.pos[1] == (self.pos[1]-1):
+                    if i.color != self.color:
+                        dif_move.append([self.pos[0] + 1, self.pos[1]-1])
+                if i.pos[0] == (self.pos[0]+1) and i.pos[1] == self.pos[1]:
+                    break
+                else:
+                    bool_1 = 1
+            if bool_1:
+                dif_move.append([self.pos[0]+1, self.pos[1]])
+            if self.pos[0] == 2:
+                for i in figures:
+                    bool_1 = 0
+                    if i.pos[0] == (self.pos[0] + 2) and i.pos[1] == self.pos[1]:
+                        break
+                    else:
+                        bool_1 = 1
+                if bool_1:
+                    dif_move.append([self.pos[0] + 2, self.pos[1]])
+        if self.color == "black":
+            for i in figures:
+                bool_1 = 0
+                if i.pos[0] == (self.pos[0]-1) and i.pos[1] == (self.pos[1]+1):
+                    if i.color != self.color:
+                        dif_move.append([self.pos[0] - 1, self.pos[1]+1])
+                if i.pos[0] == (self.pos[0]-1) and i.pos[1] == (self.pos[1]-1):
+                    if i.color != self.color:
+                        dif_move.append([self.pos[0] - 1, self.pos[1]-1])
+                if i.pos[0] == (self.pos[0]-1) and i.pos[1] == self.pos[1]:
+                    break
+                else:
+                    bool_1 = 1
+            if bool_1:
+                dif_move.append([self.pos[0]-1, self.pos[1]])
+            if self.pos[0] == 7:
+                for i in figures:
+                    bool_1 = 0
+                    if i.pos[0] == (self.pos[0] - 2) and i.pos[1] == self.pos[1]:
+                        break
+                    else:
+                        bool_1 = 1
+                if bool_1:
+                    dif_move.append([self.pos[0] - 2, self.pos[1]])
+
+        return dif_move if dif_move else 0
 
 
 """class King(Figure):
@@ -194,40 +251,17 @@ class Queen(Figure):
 
         return dif_move if dif_move else 0
 
-
-class Pawn(Figure):
-    def __init__(self,color,alive,pos):
-        super().__init__(color, alive, pos)
-
-    def move(self,all_pos):
-        dif_move = []
-        if self.color == "white":
-            if self.pos[0] == 2:
-                dif_move.append([self.pos[0]+2,self.pos[1]])
-            for i in [-1, 0, 1]:
-                if self.select(1, i) != 0:
-                    dif_move.append(self.select(1, i))
-        if self.color == "black":
-            if self.pos[0] == 7:
-                dif_move.append([self.pos[0]-2,self.pos[1]])
-            for i in [-1, 0, 1]:
-                if self.select(-1, i) != 0:
-                    dif_move.append(self.select(-1, i))
-
-        return dif_move if dif_move else 0
-
-
 """
 
 n = Knight("white",1,[3,4])
 k = Knight("white",1,[4,2])
-q = Queen("black",1,[2,2])
+q = Queen("black",1,[3,2])
 b = Bishop("black",1,[4,5])
 r = Rook("white",1,[4,4])
-p1 = Knight("black",1,[6,1])
-p2 = Knight("black",1,[7,4])
-p3 = Knight("white",1,[2,1])
-p4 = Knight("white",1,[7,2])
+p1 = Pawn("black",1,[6,1])
+p2 = Pawn("black",1,[7,4])
+p3 = Pawn("white",1,[2,1])
+p4 = Pawn("white",1,[7,2])
 
 places = []
 
@@ -255,21 +289,20 @@ pieces = [
 
 for title, symbol, fig in pieces:
     moves = fig.move(places)
-    if fig == n or fig == b or fig == r or fig == q:
-        moves = moves if isinstance(moves, list) else []
-        print(f"=== {title} на позиции {fig.pos} ===")
-        for row in range(8, 0, -1):
-            line = []
-            for col in range(1, 9):
-                if [row, col] == fig.pos:
-                    line.append(symbol)
-                elif [row, col] in moves:
-                    line.append("*")
-                else:
-                    line.append(".")
-            print(f"{row} | " + " ".join(line))
-        print("  +----------------")
-        print("    1 2 3 4 5 6 7 8\n")
+    moves = moves if isinstance(moves, list) else []
+    print(f"=== {title} на позиции {fig.pos} ===")
+    for row in range(8, 0, -1):
+        line = []
+        for col in range(1, 9):
+            if [row, col] == fig.pos:
+                line.append(symbol)
+            elif [row, col] in moves:
+                line.append("*")
+            else:
+                line.append(".")
+        print(f"{row} | " + " ".join(line))
+    print("  +----------------")
+    print("    1 2 3 4 5 6 7 8\n")
 
 for i in places:
     print(i.pos[0], i.pos[1], "  ", i.alive)
@@ -280,21 +313,20 @@ rr = r.do_move([4,8],places,r.move(places))
 
 for title, symbol, fig in pieces:
     moves = fig.move(places)
-    if fig == n or fig == b or fig == r or fig == q:
-        moves = moves if isinstance(moves, list) else []
-        print(f"=== {title} на позиции {fig.pos} ===")
-        for row in range(8, 0, -1):
-            line = []
-            for col in range(1, 9):
-                if [row, col] == fig.pos:
-                    line.append(symbol)
-                elif [row, col] in moves:
-                    line.append("*")
-                else:
-                    line.append(".")
-            print(f"{row} | " + " ".join(line))
-        print("  +----------------")
-        print("    1 2 3 4 5 6 7 8\n")
+    moves = moves if isinstance(moves, list) else []
+    print(f"=== {title} на позиции {fig.pos} ===")
+    for row in range(8, 0, -1):
+        line = []
+        for col in range(1, 9):
+            if [row, col] == fig.pos:
+                line.append(symbol)
+            elif [row, col] in moves:
+                line.append("*")
+            else:
+                line.append(".")
+        print(f"{row} | " + " ".join(line))
+    print("  +----------------")
+    print("    1 2 3 4 5 6 7 8\n")
 
 for i in places:
     print(i.pos[0], i.pos[1], "  ", i.alive)
