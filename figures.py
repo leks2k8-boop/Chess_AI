@@ -456,9 +456,9 @@ print("    1 2 3 4 5 6 7 8\n")
 
 
 
-places["wn1"].do_move([3,3],places.values(),places["wn1"].move(places.values()))
+#places["wn1"].do_move([3,3],places.values(),places["wn1"].move(places.values()))
 
-line = [["." for _ in range(8)] for _ in range(8)]
+"""line = [["." for _ in range(8)] for _ in range(8)]
 for fig in places.values():
     for row in range(8, 0, -1):
         for col in range(1, 9):
@@ -477,4 +477,79 @@ for row in range(8, 0, -1):
         print(white_tensor[row - 1][col - 1], end=" ")
     print()
 print("  +----------------")
-print("    1 2 3 4 5 6 7 8\n")
+print("    1 2 3 4 5 6 7 8\n")"""
+
+
+color = ""
+figg = ""
+aaaa = []
+bbbb = []
+
+
+str = ""
+count = 1
+while str != "0":
+    count_2 = 0
+    aaaa = []
+    bbbb = []
+    str = input("Enter your move (Fig,old_str,old_col,new_str,new_col) or less: ")
+    if count % 2 == 1:
+        color = "white"
+    else:
+        color = "black"
+    figg = str[0]
+    if len(str) == 3:
+        bbbb.append(int(str[1]))
+        bbbb.append(int(str[2]))
+        for i in places.values():
+            if i.color == color:
+                if i.name == figg:
+                    if bbbb in i.move(places.values()):
+                        count_2 += 1
+                        hhhh = i
+        i = hhhh
+        if count_2 == 1:
+            i.do_move(bbbb,places.values(),i.move(places.values()))
+            print(places.values())
+            white_tensor = create_desk("white", places.values())
+            for row in range(8, 0, -1):
+                print(f"{row} | ", end="")
+                for col in range(1, 9):
+                    print(white_tensor[row - 1][col - 1], end=" ")
+                print()
+            print("  +----------------")
+            print("    1 2 3 4 5 6 7 8\n")
+
+            black_tensor = create_desk("black", places.values())
+            for row in range(8, 0, -1):
+                print(f"{row} | ", end="")
+                for col in range(1, 9):
+                    print(black_tensor[row - 1][col - 1], end=" ")
+                print()
+            print("  +----------------")
+            print("    1 2 3 4 5 6 7 8\n")
+
+            line = [["." for _ in range(8)] for _ in range(8)]
+            for fig in places.values():
+                for row in range(8, 0, -1):
+                    for col in range(1, 9):
+                        if [row, col] == fig.pos:
+                            line[row - 1][col - 1] = (fig.name)
+            for row in range(8, 0, -1):
+                print(f"{row} | " + " ".join(line[row - 1]))
+            print("  +----------------")
+            print("    1 2 3 4 5 6 7 8\n")
+        else:
+            print("retry")
+
+
+
+    if len(str) == 4:
+        aaaa.append(int(str[1]))
+        bbbb.append(int(str[2]))
+        bbbb.append(int(str[3]))
+
+
+
+    str = ""
+    count = count + 1
