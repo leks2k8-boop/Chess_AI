@@ -49,3 +49,26 @@ def create_desk(color,figures):
                 tensor[j[0]-1][j[1]-1] += 1
 
     return tensor
+
+
+def create_output(figures):
+    line = [["." for _ in range(8)] for _ in range(8)]
+    for fig in figures:
+        for row in range(8, 0, -1):
+            for col in range(1, 9):
+                if [row, col] == fig.pos:
+                    line[row - 1][col - 1] = fig.name
+    for row in range(8, 0, -1):
+        print(f"{row} | " + " ".join(line[row - 1]))
+    print("  +----------------")
+    print("    A B C D E F G H\n")
+
+
+def create_line(figures):
+    line = [["0" for _ in range(8)] for _ in range(8)]
+    for fig in figures:
+        for row in range(8, 0, -1):
+            for col in range(1, 9):
+                if [row, col] == fig.pos:
+                    line[row - 1][col - 1] = fig.name
+    return line
