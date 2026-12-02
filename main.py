@@ -71,6 +71,9 @@ while step != "stop game":
                         if color == "white":
                             if [fig.pos[0]+1,new_pos[0]] in fig.move(figures):
                                 fig.do_move([fig.pos[0]+1,new_pos[0]],figures,fig.move(figures))
+                        if color == "black":
+                            if [fig.pos[0]-1,new_pos[0]] in fig.move(figures):
+                                fig.do_move([fig.pos[0]-1,new_pos[0]],figures,fig.move(figures))
     elif len(step) == 3:
         name = step[0]
         local_var_1 = ""

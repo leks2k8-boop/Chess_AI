@@ -52,14 +52,44 @@ def create_desk(color,figures):
 
 
 def create_output(figures):
-    line = [["." for _ in range(8)] for _ in range(8)]
+
+    white_bg = "\033[48;5;180m"  # Обычный белый (светло-серый) фон
+    bright_white_bg = "\033[48;5;94m"  # Ярко-белый фон
+    white_piece = "\033[1;97m"  # Ярко-белый жирный текст
+    black_piece = "\033[1;30m"  # Чёрный жирный текст
+    reset = "\033[0m"
+
+    line = [[" " for _ in range(8)] for _ in range(8)]
     for fig in figures:
         for row in range(8, 0, -1):
             for col in range(1, 9):
                 if [row, col] == fig.pos:
                     line[row - 1][col - 1] = fig.name
     for row in range(8, 0, -1):
-        print(f"{row} | " + " ".join(line[row - 1]))
+        print(row, "| ", end="")
+        for col in range(1, 9):
+            bool_1 = 0
+            piece = line[row - 1][col - 1]
+            for fig in figures:
+                if fig.pos == [row, col]:
+                    bool_1 = 1
+                    if fig.color == "white":
+                        if (col + row) % 2 == 1:
+                            print(f"{bright_white_bg}{white_piece}{piece} {reset}", end="")
+                        else:
+                            print(f"{white_bg}{white_piece}{piece} {reset}", end="")
+                    else:
+                        if (col + row) % 2 == 1:
+                            print(f"{bright_white_bg}{black_piece}{piece} {reset}", end="")
+                        else:
+                            print(f"{white_bg}{black_piece}{piece} {reset}", end="")
+            if bool_1 != 1:
+                if (col + row) % 2 == 1:
+                    print(f"{bright_white_bg}{piece} {reset}", end="")
+                else:
+                    print(f"{white_bg}{piece} {reset}", end="")
+        print("")
+
     print("  +----------------")
     print("    A B C D E F G H\n")
 
