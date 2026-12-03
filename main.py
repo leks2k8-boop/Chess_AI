@@ -1,6 +1,7 @@
 from copy import deepcopy
 from create import *
 from rule import *
+from figures import *
 
 d_figures = create_fig() #создает все фигуры и создает словарь (название: фигура)
 char_in_int = {"A":1,"B":2,"C":3,"D":4,"E":5,"F":6,"G":7,"H":8,"a":1,"b":2,"c":3,"d":4,"e":5,"f":6,"g":7,"h":8}
@@ -47,8 +48,22 @@ while step != "stop game":
         print("Invalid input, please write again")
         continue
     elif step == "0-0" or step == "0-0-0":
-        print("Please, wait! This func doesn't work")
-        continue
+        local_var_3 = 0
+        if step == "0-0":
+            for fig in figures:
+                if fig.name == "K":
+                    if fig.color == color:
+                        if fig.short_swap(figures,white_tensor,black_tensor) == 0:
+                            print("Unreal move")
+                            local_var_3 = 1
+                            break
+            if local_var_3 == 1:
+                print("Unreal move")
+                local_var_3 = 0
+                continue
+        else:
+            print(1)
+            continue
 
     elif len(step) == 2:
         name = "P"

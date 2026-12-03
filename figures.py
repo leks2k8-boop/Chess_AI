@@ -365,3 +365,33 @@ class King(Figure):
                 if self.select(i, j):
                     dif_move.append(self.select(i, j))
         return dif_move
+
+
+    def short_swap(self,figures,white,black):
+        if self.color == "white":
+            if black[1][4] == 0 and black[1][5] == 0 and black[1][6] == 0:
+                if self.all_moves == 0:
+                    for fig in figures:
+                        if fig.pos == [1, 7] or fig.pos == [1, 6]:
+                            return 0
+                    for fig in figures:
+                        if fig.pos == [1, 8]:
+                            if fig.all_moves == 0:
+                                fig.pos = [1, 6]
+                                self.pos = [1, 7]
+                                return 1
+        else:
+            if white[7][4] == 0 and white[7][5] == 0 and white[7][6] == 0:
+                print(1)
+                if self.all_moves == 0:
+                    for fig in figures:
+                        if fig.pos == [8, 7] or fig.pos == [8, 6]:
+                            return 0
+                    for fig in figures:
+                        if fig.pos == [8, 8]:
+                            if fig.all_moves == 0:
+                                fig.pos = [8, 6]
+                                self.pos = [8, 7]
+                                return 1
+        return 0
+
