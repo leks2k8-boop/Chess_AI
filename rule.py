@@ -24,6 +24,7 @@ def fifty(input_str,figures,number,count_alive):
             count += 1
     if count != count_alive:
         number = 0
+    number+=1
     return number,count_alive
 
 

@@ -1,4 +1,3 @@
-from copy import deepcopy
 from create import *
 from rule import *
 from figures import *
@@ -11,6 +10,7 @@ count = 1
 step = ""
 number = 0
 count_alive = 0
+all_moves = []
 
 while step != "stop game":
     bool_1 = 1
@@ -27,19 +27,23 @@ while step != "stop game":
     else:
         color = "black"
 
-    backup_d_figures = deepcopy(d_figures)  # создаем вариант для отката
+    all_moves = []
+    for i in figures:
+        if i.color == color and i.alive:
+            print(f"{i.name} {color}:", end = "|")
+            for j in i.move(figures):
+                print(j[0],j[1], end = "|")
+            print()
+            all_moves.extend(i.move(figures))
 
-    for i in range(len(figures)):
-        if color == figures[i].color:
-            for temp in figures[i].move(figures):
-                figures[i].do_move(temp, figures, figures[i].move(figures))
-                if check(white_tensor, black_tensor, count, figures) == 0:
-                    bool_1 = 0
-                d_figures = deepcopy(backup_d_figures)
-                figures = list(d_figures.values())
-    if bool_1:
-        print(f"Checkmate, {color} loss!!!")
+    if not all_moves:
+        if check(white_tensor, black_tensor, count, figures):
+            print(f"Checkmate, {color} loss")
+        else:
+            print("Stalemate, draw!")
         break
+
+    backup_d_figures = deepcopy(d_figures)  # создаем вариант для отката
 
     step = input(f"Please, write your move for ({color}): ")
 
@@ -62,8 +66,17 @@ while step != "stop game":
                 local_var_3 = 0
                 continue
         else:
-            print(1)
-            continue
+            for fig in figures:
+                if fig.name == "K":
+                    if fig.color == color:
+                        if fig.long_swap(figures, white_tensor, black_tensor) == 0:
+                            print("Unreal move")
+                            local_var_3 = 1
+                            break
+            if local_var_3 == 1:
+                print("Unreal move")
+                local_var_3 = 0
+                continue
 
     elif len(step) == 2:
         name = "P"
@@ -140,12 +153,6 @@ while step != "stop game":
                 fig.do_move(new_pos, figures, fig.move(figures))
 
 
-    if check(white_tensor, black_tensor,count,figures):
-        print("Unreal move")
-        d_figures = deepcopy(backup_d_figures)
-        figures = list(d_figures.values())
-        pos_list.append(create_line(figures))
-        continue
 
     number, count_alive = fifty(step,figures,number,count_alive)
     if number >= 50:

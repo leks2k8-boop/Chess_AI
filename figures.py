@@ -1,3 +1,10 @@
+from rule import check
+from copy import deepcopy
+from create import create_desk
+
+
+
+
 class Figure:
     def __init__(self,color,alive, pos):
         self.name = ""
@@ -32,6 +39,22 @@ class Figure:
         self.pos = new_pos
         return self.pos
 
+    def check_check(self, figures, dif_move):
+        count = 1 if self.color == "white" else 2
+        new_dif_move = []
+        self_idx = figures.index(self)
+
+        for i in dif_move:
+            temp_figures = deepcopy(figures)
+            temp_self = temp_figures[self_idx]
+            temp_self.do_move(i, temp_figures, dif_move)
+
+            white = create_desk("white", temp_figures)
+            black = create_desk("black", temp_figures)
+            if check(white, black, count, temp_figures) == 0:
+                new_dif_move.append(i)
+
+        return new_dif_move
 
 
 class Knight(Figure):
@@ -62,7 +85,7 @@ class Knight(Figure):
                                 bool_1 = 1
                         if bool_1:
                             dif_move.append(local_move)
-
+        dif_move = self.check_check(figures,dif_move)
         return dif_move
 
 
@@ -108,6 +131,8 @@ class Bishop(Figure):
         dif_move = line(figures, dif_move, [1, -1])
         dif_move = line(figures, dif_move, [-1, 1])
         dif_move = line(figures, dif_move, [-1, -1])
+
+        dif_move = self.check_check(figures, dif_move)
 
         return dif_move
 
@@ -162,6 +187,8 @@ class Rook(Figure):
         dif_move = line(figures, dif_move, [-1, 0])
         dif_move = line(figures, dif_move, [0, 1])
         dif_move = line(figures, dif_move, [0, -1])
+
+        dif_move = self.check_check(figures, dif_move)
 
         return dif_move
 
@@ -222,6 +249,8 @@ class Queen(Figure):
         dif_move = line(figures, dif_move, [0, 1])
         dif_move = line(figures, dif_move, [0, -1])
 
+        dif_move = self.check_check(figures, dif_move)
+
         return dif_move
 
 
@@ -278,7 +307,7 @@ class Pawn(Figure):
             if self.pos[0] == 2:
                 for i in figures:
                     bool_1 = 0
-                    if i.pos[0] == (self.pos[0] + 2) and i.pos[1] == self.pos[1]:
+                    if i.pos[0] == (self.pos[0] + 2) and i.pos[1] == self.pos[1] or i.pos[0] == (self.pos[0] + 1) and i.pos[1] == (self.pos[1]):
                         break
                     else:
                         bool_1 = 1
@@ -302,12 +331,14 @@ class Pawn(Figure):
             if self.pos[0] == 7:
                 for i in figures:
                     bool_1 = 0
-                    if i.pos[0] == (self.pos[0] - 2) and i.pos[1] == self.pos[1]:
+                    if i.pos[0] == (self.pos[0] - 2) and i.pos[1] == self.pos[1] or i.pos[0] == (self.pos[0] - 1) and i.pos[1] == self.pos[1]:
                         break
                     else:
                         bool_1 = 1
                 if bool_1:
                     dif_move.append([self.pos[0] - 2, self.pos[1]])
+
+        dif_move = self.check_check(figures, dif_move)
 
         return dif_move
 
@@ -355,6 +386,8 @@ class King(Figure):
                     if bool_1:
                         dif_move.append(local_move)
 
+        dif_move = self.check_check(figures, dif_move)
+
         return dif_move
 
 
@@ -369,7 +402,7 @@ class King(Figure):
 
     def short_swap(self,figures,white,black):
         if self.color == "white":
-            if black[1][4] == 0 and black[1][5] == 0 and black[1][6] == 0:
+            if black[0][4] == 0 and black[0][5] == 0 and black[0][6] == 0:
                 if self.all_moves == 0:
                     for fig in figures:
                         if fig.pos == [1, 7] or fig.pos == [1, 6]:
@@ -379,6 +412,8 @@ class King(Figure):
                             if fig.all_moves == 0:
                                 fig.pos = [1, 6]
                                 self.pos = [1, 7]
+                                fig.all_moves += 1
+                                self.all_moves += 1
                                 return 1
         else:
             if white[7][4] == 0 and white[7][5] == 0 and white[7][6] == 0:
@@ -392,6 +427,40 @@ class King(Figure):
                             if fig.all_moves == 0:
                                 fig.pos = [8, 6]
                                 self.pos = [8, 7]
+                                fig.all_moves += 1
+                                self.all_moves += 1
+                                return 1
+        return 0
+
+    def long_swap(self, figures, white, black):
+        if self.color == "white":
+            if black[0][4] == 0 and black[0][3] == 0 and black[0][2] == 0:
+                if self.all_moves == 0:
+                    for fig in figures:
+                        if fig.pos == [1, 4] or fig.pos == [1, 3] or fig.pos == [1, 2]:
+                            return 0
+                    for fig in figures:
+                        if fig.pos == [1, 1]:
+                            if fig.all_moves == 0:
+                                fig.pos = [1, 4]
+                                self.pos = [1, 3]
+                                fig.all_moves += 1
+                                self.all_moves += 1
+                                return 1
+        else:
+            if white[7][4] == 0 and white[7][3] == 0 and white[7][2] == 0:
+                print(1)
+                if self.all_moves == 0:
+                    for fig in figures:
+                        if fig.pos == [8, 4] or fig.pos == [8, 3] or fig.pos == [8, 2]:
+                            return 0
+                    for fig in figures:
+                        if fig.pos == [8, 1]:
+                            if fig.all_moves == 0:
+                                fig.pos = [8, 4]
+                                self.pos = [8, 3]
+                                fig.all_moves += 1
+                                self.all_moves += 1
                                 return 1
         return 0
 

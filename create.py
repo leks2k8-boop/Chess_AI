@@ -1,6 +1,5 @@
-from figures import *
-
 def create_fig():
+    from figures import King, Queen, Bishop, Knight, Rook, Pawn
     fig = {
         "wk": King("white", 1, [1, 5]),
         "wq": Queen("white", 1, [1, 4]),
@@ -43,7 +42,7 @@ def create_fig():
 def create_desk(color,figures):
     tensor = [[0 for _ in range(8)] for _ in range(8)]
     for i in figures:
-        if i.color == color:
+        if i.color == color and i.alive :
             dif_move = i.attack(figures)
             for j in dif_move:
                 tensor[j[0]-1][j[1]-1] += 1
@@ -74,17 +73,17 @@ def create_output(figures):
                 if fig.pos == [row, col]:
                     bool_1 = 1
                     if fig.color == "white":
-                        if (col + row) % 2 == 1:
+                        if (col + row) % 2 == 0:
                             print(f"{bright_white_bg}{white_piece}{piece} {reset}", end="")
                         else:
                             print(f"{white_bg}{white_piece}{piece} {reset}", end="")
                     else:
-                        if (col + row) % 2 == 1:
+                        if (col + row) % 2 == 0:
                             print(f"{bright_white_bg}{black_piece}{piece} {reset}", end="")
                         else:
                             print(f"{white_bg}{black_piece}{piece} {reset}", end="")
             if bool_1 != 1:
-                if (col + row) % 2 == 1:
+                if (col + row) % 2 == 0:
                     print(f"{bright_white_bg}{piece} {reset}", end="")
                 else:
                     print(f"{white_bg}{piece} {reset}", end="")
